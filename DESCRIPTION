@@ -17,7 +17,8 @@ Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Imports: 
     dplyr,
-    Rcpp (>= 1.0.0)
+    Rcpp (>= 1.0.0),
+    vctrs
 LinkingTo: Rcpp
 Suggests:
     testthat (>= 3.0.0),
