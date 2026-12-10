@@ -14,8 +14,8 @@ check_common_key_join <- function(probe, lookup) {
     reference_join <- getExportedValue("dplyr", paste0(type, "_join"))
     expected <- reference_join(a, b, by = by)
 
-    expect_true(attr(actual, "bloom_metadata")$bloom_filter_used)
-    expect_identical(strip_bloomjoin_attributes(actual), expected)
+    testthat::expect_true(attr(actual, "bloom_metadata")$bloom_filter_used)
+    testthat::expect_identical(strip_bloomjoin_attributes(actual), expected)
   }
 }
 
