@@ -1,3 +1,8 @@
+# bloomjoin (development version)
+
+* `bloom_join()` now preserves matches when keys use different duration units,
+  calendar dates and local timestamps, or ordinary and 64-bit integers.
+
 # bloomjoin 1.0.0
 
 ## Major Release - Production Ready

@@ -82,8 +82,9 @@ bloom_join <- function(
   validate_join_inputs(x, y, type, fpr)
 
   join_info <- resolve_join_columns(x, y, by)
-  keys_x <- compute_hashed_keys(x, join_info$x_cols)
-  keys_y <- compute_hashed_keys(y, join_info$y_cols)
+  keys <- hash_join_keys(x, y, join_info)
+  keys_x <- keys$x
+  keys_y <- keys$y
 
   hints <- normalize_n_hint(n_hint)
   distinct_x <- estimate_distinct_count(keys_x, hints$x)
@@ -182,11 +183,42 @@ resolve_join_columns <- function(x, y, by) {
   )
 }
 
-compute_hashed_keys <- function(df, cols) {
-  if (length(cols) == 0) {
-    return(integer(nrow(df)))
+hash_join_keys <- function(x, y, join_info) {
+  x_keys <- as.list(x)[join_info$x_cols]
+  y_keys <- as.list(y)[join_info$y_cols]
+  names(y_keys) <- names(x_keys)
+
+  # Any subset of an equality key is a safe prefilter. Leave classes with
+  # custom equality and non-scalar columns to the final dplyr join.
+  keep <- vapply(x_keys, can_hash_join_key, logical(1)) &
+    vapply(y_keys, can_hash_join_key, logical(1))
+  if (any(keep)) {
+    keys <- tryCatch(
+      vctrs::vec_cast_common(
+        x = vctrs::new_data_frame(x_keys[keep]),
+        y = vctrs::new_data_frame(y_keys[keep])
+      ),
+      # Let dplyr report incompatible columns with its normal join diagnostic.
+      vctrs_error_incompatible_type = function(cnd) NULL
+    )
+    if (!is.null(keys)) {
+      by <- names(keys$x)
+      return(list(x = hash_keys32(keys$x, by), y = hash_keys32(keys$y, by)))
+    }
   }
-  hash_keys32(df, cols)
+  list(x = integer(nrow(x)), y = integer(nrow(y)))
+}
+
+can_hash_join_key <- function(x) {
+  if (!is.null(dim(x))) {
+    return(FALSE)
+  }
+  if (is.object(x)) {
+    return(all(class(x) %in% c(
+      "factor", "ordered", "Date", "POSIXct", "POSIXlt", "POSIXt", "difftime", "integer64"
+    )))
+  }
+  typeof(x) %in% c("logical", "integer", "double", "character", "raw")
 }
 
 normalize_n_hint <- function(n_hint) {
