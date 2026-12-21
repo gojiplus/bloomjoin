@@ -1,4 +1,4 @@
-## bloomjoin
+# bloomjoin: faster joins of a large table to a small lookup table
 
 [![R-CMD-check](https://github.com/gojiplus/bloomjoin/actions/workflows/R-CMD-check.yml/badge.svg)](https://github.com/gojiplus/bloomjoin/actions/workflows/R-CMD-check.yml)
 [![lint](https://github.com/gojiplus/bloomjoin/actions/workflows/lint.yml/badge.svg)](https://github.com/gojiplus/bloomjoin/actions/workflows/lint.yml)
